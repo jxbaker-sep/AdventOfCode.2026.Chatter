@@ -1,0 +1,22 @@
+export struct Point
+  number X
+  number Y
+  format is "(" & X of it & "," & Y of it & ")"
+end struct
+
+export constant north is make Point with X 0, Y -1
+export constant east is make Point with X 1, Y 0
+export constant south is make Point with X 0, Y 1
+export constant west is make Point with X -1, Y 0
+
+export function rotate_clockwise takes Point point returns Point is
+  return make Point with X -1 * Y of point, Y X of point
+end function
+
+export function flip takes Point point returns Point is
+  return make Point with X -1 * X of point, Y -1 * Y of point
+end function
+
+export function add_point takes Point lhs with Point rhs returns Point is
+  return make Point with X X of lhs + X of rhs, Y Y of lhs + Y of rhs
+end function 

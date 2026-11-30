@@ -1,0 +1,13 @@
+# Puzzle inputs, examples, and answers — do not commit
+# (Advent of Code asks that inputs and puzzle text not be republished)
+day*/*.txt
+day*/*.expected
+
+# Local session cookie
+.aoc-session
+
+# Python
+__pycache__/
+
+# macOS
+.DS_Store
