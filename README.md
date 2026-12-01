@@ -54,6 +54,9 @@ There are no Python package dependencies.
 ./run.py 1 1               # run on the real input
 ./run.py 1 1 --save        # record the answer as part1.expected
 ./run.py 1 1 --no-verify   # just run; don't check against an expected file
+./run.py 1 2 --all         # regression: part 2's examples and real input
+./run.py 1 --all           # regression: every part of day 1
+./run.py --all             # regression: every day
 ./check.py util/io.chatter # check that a single file parses and loads
 ```
 
@@ -73,6 +76,14 @@ Any other `say` output is treated as debug — `run.py` reprints it as
 
 If no expected file exists yet, `run.py` prints the answer, copies it to the
 clipboard, and shows the command to record it.
+
+### Regressions
+
+`--all` runs every input that has an expected file and prints a pass/fail
+summary, exiting with status 1 if anything failed. Debug output is shown only
+for failures. Parts with a `.slow` marker are skipped unless `--force-slow` is
+given. Day-wide and full regressions include alternate implementations
+(`part2a.chatter`); `./run.py 1 2 --all` runs just `part2.chatter`.
 
 ### Chatter location
 

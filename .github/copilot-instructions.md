@@ -33,6 +33,9 @@ gitignored — never commit any of them, and never print the cookie.
 ./run.py <day> <part>               # run on input.txt
 ./run.py <day> <part> --save        # record the answer as part<N>.expected
 ./run.py <day> <part> --no-verify
+./run.py <day> <part> --all         # regression: that part's examples + real
+./run.py <day> --all                # regression: all parts of a day
+./run.py --all                      # regression: every day
 ```
 
 Alternate implementations of the same part live in
@@ -58,6 +61,7 @@ the mechanism for marking solutions that are correct but take minutes
 sweeps.
 
   - To run anyway: `./run.py <day> <part> --force-slow`
+    (`--all` also skips slow parts unless given `--force-slow`)
   - To mark a part slow: create the marker with a short note, e.g.
     `echo "Mariani-Silver; ~3min on example" > day02/part2.slow`
   - **AI / assistant guidance:** never run a `.slow` part as part of
