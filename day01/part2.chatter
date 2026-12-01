@@ -1,41 +1,5 @@
-# Day 1 — Part 2
-#
-# Run with:
-#     ./run.py 1 2 --example     # against part2.example.txt
-#     ./run.py 1 2               # against input.txt
-#
-# Print the final answer using:
-#     say "ANSWER:", value
-# Anything else printed via `say` is ignored by run.py (treated as debug).
+use day01 from "./common"
 
-use extract_integers_from from "std:parser"
-use get_input from "../util/io"
+day01
 
-struct ValueAndCount
-    number Value
-    number Count
-end struct
-
-get_input
-map it using the result of extract_integers_from it
-map it using item 1 of it
-sort it descending
-
-variable current is item 1 of it
-variable count is 0
-constant values_and_counts is empty list of ValueAndCount
-repeat with id in it
-    if id is current
-        add 1 to count
-    else
-        append make ValueAndCount with Value current, Count count to values_and_counts
-        change current to id
-        change count to 1
-    end if
-end repeat
-append make ValueAndCount with Value current, Count count to values_and_counts
-
-sort values_and_counts by Count of it
-map values_and_counts using Value of it
-
-say "ANSWER:", item 1 of it * item 2 of it * item 3 of it
+say "ANSWER:", item end of it * item end - 1 of it * item end - 2 of it
