@@ -18,8 +18,8 @@ export function day01 returns list of number is
         add 1 to item id of buckets
     end repeat
     make_indexed buckets
-    sort it by Value of it descending
     filter it where Value of it is not 0
+    sort it by Value of it descending
     map it using Index of it
     return it
 end function
