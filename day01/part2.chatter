@@ -16,22 +16,14 @@ struct ValueAndCount
     number Count
 end struct
 
-function extract_first_number_from_each_line takes list of string input returns list of number is
-    constant output is empty list of number
-    repeat with line in input
-        extract_integers_from line
-        append item 1 of it to output
-    end repeat
-    return output
-end function
-
-constant values_and_counts is empty list of ValueAndCount
 get_input
-extract_first_number_from_each_line it
+map it using the result of extract_integers_from it
+map it using item 1 of it
 sort it descending
 
-variable current is item 1 of it 
+variable current is item 1 of it
 variable count is 0
+constant values_and_counts is empty list of ValueAndCount
 repeat with id in it
     if id is current
         add 1 to count
@@ -39,7 +31,7 @@ repeat with id in it
         append make ValueAndCount with Value current, Count count to values_and_counts
         change current to id
         change count to 1
-    end if 
+    end if
 end repeat
 append make ValueAndCount with Value current, Count count to values_and_counts
 

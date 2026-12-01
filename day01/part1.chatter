@@ -16,18 +16,10 @@ struct ValueAndCount
     number Count
 end struct
 
-function extract_first_number_from_each_line takes list of string input returns list of number is
-    constant output is empty list of number
-    repeat with line in input
-        extract_integers_from line
-        append item 1 of it to output
-    end repeat
-    return output
-end function
-
 constant values_and_counts is empty list of ValueAndCount
 get_input
-extract_first_number_from_each_line it
+map it using the result of extract_integers_from it
+map it using item 1 of it
 sort it descending
 
 variable current is item 1 of it 
