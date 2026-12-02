@@ -1,7 +1,7 @@
 # Day 2 — Part 1
 #
 # Run with:
-#     ./run.py 2 1 --example     # against part1.example.txt
+#     ./run.py 2 1 --example 1   # against part1.example.1.txt (etc.)
 #     ./run.py 2 1               # against input.txt
 #
 # Print the final answer using:
@@ -33,22 +33,6 @@ function compute_distance_travelled takes list of number program returns number 
     end repeat
     return total_distance_travelled
 end function
-
-map_colors_to_numbers "obbvb"
-compute_distance_travelled it
-expect it to be 16, "expected 16, got", it
-
-map_colors_to_numbers "roygbv"
-compute_distance_travelled it
-expect it to be 11
-
-map_colors_to_numbers "vbgyor"
-compute_distance_travelled it
-expect it to be 30
-
-map_colors_to_numbers "vvvvvv"
-compute_distance_travelled it
-expect it to be 35
 
 get_input
 map_colors_to_numbers item 1 of it

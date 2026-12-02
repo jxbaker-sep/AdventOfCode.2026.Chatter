@@ -1,7 +1,7 @@
 # Day 2 — Part 2
 #
 # Run with:
-#     ./run.py 2 2 --example     # against part2.example.txt
+#     ./run.py 2 2 --example 1   # against part2.example.1.txt (etc.)
 #     ./run.py 2 2               # against input.txt
 #
 # Print the final answer using:
@@ -21,50 +21,26 @@ function map_colors_to_numbers takes string colors returns list of number is
 end function 
 
 function compute_distance_travelled takes list of number program returns number is
-    constant already_used is -1
+    constant remaining is list of 0, 0, 0, 0, 0, 0
+    repeat with n in program
+        add 1 to item n + 1 of remaining
+    end repeat
+
     variable current_color is 0
     variable total_distance_travelled is 0
     repeat length of program times
-        variable used_travel_distance is 0
-        variable used_next_color is 0
-        variable used_index is 0
-        repeat with index from 1 to length of program
-            constant next_color is item index of program
-            if next_color is already_used
-                next repeat
-            end if
-            variable try_move is next_color - current_color
-            if current_color is at least next_color
-                change try_move to 6 + next_color - current_color
-            end if
-            if try_move is greater than used_travel_distance
-                change used_index to index
-                change used_travel_distance to try_move
-                change used_next_color to next_color
+        repeat with offset from 0 to 5
+            constant next_color is (current_color - offset) mod 6 
+            if item next_color + 1 of remaining is at least 1
+                add 6 - offset to total_distance_travelled
+                change current_color to next_color
+                subtract 1 from item next_color + 1 of remaining
+                exit repeat
             end if
         end repeat
-        change current_color to used_next_color
-        change item used_index of program to already_used
-        add used_travel_distance to total_distance_travelled
-    end repeat
+    end repeat 
     return total_distance_travelled
 end function
-
-map_colors_to_numbers "rybryb"
-compute_distance_travelled it
-expect it to be 32
-
-map_colors_to_numbers "rvvvbg"
-compute_distance_travelled it
-expect it to be 33
-
-map_colors_to_numbers "groovyyoyo"
-compute_distance_travelled it
-expect it to be 55
-
-map_colors_to_numbers "roygbvroygbvroygbv"
-compute_distance_travelled it
-expect it to be 103
 
 get_input
 map_colors_to_numbers item 1 of it
