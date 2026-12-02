@@ -54,5 +54,4 @@ get_input
 map_colors_to_numbers item 1 of it
 compute_distance_travelled it
 
-# TODO: solve day 2 part 1
 say "ANSWER:", it
