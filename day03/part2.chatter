@@ -8,8 +8,52 @@
 #     say "ANSWER:", value
 # Anything else printed via `say` is ignored by run.py (treated as debug).
 
-use get_input from "../util/io"
-constant input is the result of get_input
 
-# TODO: solve day 3 part 2
-say "ANSWER:", "TODO"
+use get_input from "../util/io"
+
+function count_squares takes list of string input returns number is
+    constant height is length of input
+    constant width is length of item 1 of input
+    variable total is 0
+    repeat with top from 1 to height - 1
+        repeat with left from 1 to width - 1
+            constant top_left is character left of item top of input
+            if top_left is "."
+                next repeat
+            end if
+            # Found upper left
+            repeat with dy from 0 to height - top
+                if left - dy is less than 1
+                    exit repeat
+                end if
+                repeat with right from left + 1 to width
+                    if right - dy is less than 1
+                        exit repeat
+                    end if
+                    if right - left + top is greater than height
+                        exit repeat
+                    end if
+                    constant top_right is character right of item top + dy of input
+                    if top_right is "."
+                        next repeat
+                    end if
+                    constant delta is right - left
+                    if top + delta is greater than height or top + delta + dy is greater than height
+                        next repeat
+                    end if
+                    constant lower_left is character left - dy of item top + delta of input 
+                    constant lower_right is character right - dy of item top + delta + dy of input
+                    if lower_left is "#" and lower_right is "#"
+                        add 1 to total
+                    end if 
+                end repeat
+            end repeat
+        end repeat
+    end repeat
+    return total
+end function
+
+get_input
+count_squares it
+say "ANSWER:", it
+
