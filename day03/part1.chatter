@@ -8,34 +8,41 @@
 #     say "ANSWER:", value
 # Anything else printed via `say` is ignored by run.py (treated as debug).
 
+use Point from "../util/point"
 use get_input from "../util/io"
 
 function count_squares takes list of string input returns number is
     constant height is length of input
     constant width is length of item 1 of input
+
+    constant trees is empty unique list of Point
+    constant trees_in_order is empty list of Point
+
     variable total is 0
-    repeat with top from 1 to height - 1
-        repeat with left from 1 to width - 1
-            constant top_left is character left of item top of input
-            if top_left is "."
-                next repeat
+    
+    repeat with top from 1 to height
+        repeat with left from 1 to width
+            if character left of item top of input is "#"
+                constant point is make Point with X left, Y top
+                add point to trees
+                append point to trees_in_order
             end if
-            # Found upper left
-            repeat with right from left + 1 to width
-                if right - left + top is greater than height
-                    exit repeat
-                end if
-                constant top_right is character right of item top of input
-                if top_right is "."
-                    next repeat
-                end if
-                constant delta is right - left
-                constant lower_left is character left of item top + delta of input 
-                constant lower_right is character right of item top + delta of input
-                if lower_left is "#" and lower_right is "#"
-                    add 1 to total
-                end if 
-            end repeat
+        end repeat
+    end repeat
+
+    repeat with index from 1 to length of trees_in_order - 1
+        constant point1 is item index of trees_in_order
+        repeat with index2 from index + 1 to length of trees_in_order
+            constant point2 is item index2 of trees_in_order
+
+            if the Y of point2 is not the Y of point1
+                exit repeat
+            end if
+
+            constant dx is the X of point2 - the X of point1
+            if trees contains (make Point with X X of point1, Y Y of point1 + dx) and trees contains (make Point with X X of point2, Y Y of point1 + dx)
+                add 1 to total
+            end if
         end repeat
     end repeat
     return total
