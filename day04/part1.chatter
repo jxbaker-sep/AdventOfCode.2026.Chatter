@@ -8,50 +8,9 @@
 #     say "ANSWER:", value
 # Anything else printed via `say` is ignored by run.py (treated as debug).
 
-use make_list_from_string from "std:string"
 use sum from "std:math"
 use get_input from "../util/io"
-
-function match takes string template with string barcode returns boolean is
-    make_list_from_string template
-    constant qs is it
-
-    repeat with index from 1 to length of barcode
-        constant template_index is ((index - 1) mod length of template) + 1
-        constant b is character index of barcode
-        constant t is character template_index of template
-        if b is t 
-            next repeat # characters match; neither or both are ?
-        else if t is not "?" and b is not "?"
-            return false # non-match, like "g" and "b"
-        else if b is "?"
-            next repeat # anything goes
-        else if t is "?"
-            # b must not be ?
-            if item template_index of qs is b
-                next repeat # we already assigned this ? the value of b
-            else if item template_index of qs is "?"
-                change item template_index of qs to b # unassigned ?; assign b to it
-            else
-                return false # same ? tried to match different characters
-            end if
-        else
-            fail "What did I miss?"
-        end if
-    end repeat
-    return true
-end function
-
-function cost_to_print takes string barcode returns number is
-    repeat with n from 1 to length of barcode
-        match characters 1 to n of barcode with barcode
-        if it
-            return n
-        end if 
-    end repeat
-    say barcode
-    fail "Can't get here"
-end function
+use cost_to_print from "./common"
 
 get_input
 map it using the result of cost_to_print it
