@@ -63,5 +63,4 @@ get_input
 map it using the result of cost_to_print it
 sum it
 
-# TODO: solve day 4 part 1
 say "ANSWER:", it
