@@ -1,0 +1,77 @@
+# Day 4 — Part 1
+#
+# Run with:
+#     ./run.py 4 1 --example     # against part1.example.txt
+#     ./run.py 4 1               # against input.txt
+#
+# Print the final answer using:
+#     say "ANSWER:", value
+# Anything else printed via `say` is ignored by run.py (treated as debug).
+
+use starts_with from "std:string"
+use sum from "std:math"
+use get_input from "../util/io"
+
+constant roygbv is "roygbv"
+
+function increment_pattern takes list of number pattern is
+    variable index is 1
+    repeat length of pattern times
+        if item index of pattern is 6
+            change item index of pattern to 1
+            change index to index + 1
+        else
+            add 1 to item index of pattern
+            exit repeat
+        end if
+    end repeat
+    if index is greater than the length of pattern
+        append 1 to pattern
+    end if
+    # say "pattern is", pattern
+end function
+
+function pattern_to_string takes list of number pattern returns string is
+    map pattern using character it of roygbv
+    reduce it starting "" using accumulator & it
+    # say it
+    return it
+end function
+
+function match takes string barcode with string proposed returns boolean is
+    repeat with index from 1 to length of barcode
+        constant a is character index of barcode
+        constant b is character index of proposed
+        if a is not b and a is not "?"
+            return false
+        end if
+    end repeat
+    return true
+end function
+
+function cost_to_print takes string barcode returns number is
+    constant pattern is empty list of number
+    repeat forever
+        increment_pattern pattern
+        pattern_to_string pattern
+        constant stamp is it
+        variable proposed is stamp
+        repeat while length of proposed is less than the length of barcode
+            change proposed to proposed & stamp
+            # say "proposed", proposed
+        end repeat
+        # say barcode, stamp, pattern, proposed
+        match barcode with proposed
+        if it
+            say barcode, stamp, length of stamp
+            return length of stamp
+        end if
+    end repeat
+end function
+
+get_input
+map it using the result of cost_to_print it
+sum it
+
+# TODO: solve day 4 part 1
+say "ANSWER:", it
