@@ -8,7 +8,7 @@ function match takes string template with string barcode returns boolean is
     repeat with index from 1 to length of barcode
         constant template_index is ((index - 1) mod length of template) + 1
         constant b is character index of barcode
-        constant t is character template_index of template
+        constant t is item template_index of qs
         if b is t 
             next repeat # characters match; neither or both are ?
         else if t is not "?" and b is not "?"
@@ -16,14 +16,7 @@ function match takes string template with string barcode returns boolean is
         else if b is "?"
             next repeat # anything goes
         else if t is "?"
-            # b must not be ?
-            if item template_index of qs is b
-                next repeat # we already assigned this ? the value of b
-            else if item template_index of qs is "?"
-                change item template_index of qs to b # unassigned ?; assign b to it
-            else
-                return false # same ? tried to match different characters
-            end if
+            change item template_index of qs to b # unassigned ?; assign b to it
         else
             fail "What did I miss?"
         end if
