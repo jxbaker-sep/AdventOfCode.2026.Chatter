@@ -11,14 +11,12 @@ function match takes string template with string barcode returns boolean is
         constant t is item template_index of resolved_template
         if b is t 
             next repeat # characters match; neither or both are ?
-        else if t is not "?" and b is not "?"
-            return false # non-match, like "g" and "b"
         else if b is "?"
             next repeat # anything goes
         else if t is "?"
             change item template_index of resolved_template to b # unassigned ?; assign b to it
         else
-            fail "What did I miss?"
+            return false # non-match, like "g" and "b"
         end if
     end repeat
     return true
