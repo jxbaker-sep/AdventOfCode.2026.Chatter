@@ -32,7 +32,6 @@ function parse1input takes string s returns Operation is
     else if s contains "->"
         return make Operation with Kind "->", FirstValue item 1 of ints, SecondValue item 2 of ints
     else
-        say s
         return make Operation with Kind "#", FirstValue item 1 of ints, SecondValue 0
     end if
 end function
@@ -44,8 +43,53 @@ function parse_input returns list of Operation is
     return it
 end function
 
+function apply_operation takes Operation op to number value returns number is
+    if the Kind of op is "oct"
+        variable temp is value
+        variable result is 0
+        variable n is 1
+        repeat while temp is greater than 0
+            constant digit is temp mod 8
+            divide temp by 8
+            change result to result + digit * n
+            multiply n by 10
+        end repeat
+        return result
+    else if the Kind of op is "bksp"
+        return value / 10
+    else if the Kind of op is "*"
+        return value * the FirstValue of op
+    else if the Kind of op is "/"
+        return value / the FirstValue of op
+    else if the Kind of op is "->"
+        if value is 0 
+            if the FirstValue of op is 0
+                return the SecondValue of op
+            end if
+            return 0
+        end if
+        variable temp is value
+        variable result is 0
+        variable n is 1
+        repeat while temp is greater than 0
+            variable digit is temp mod 10
+            if the FirstValue of op is digit
+                change digit to the SecondValue of op
+            end if
+            divide temp by 10
+            change result to result + digit * n
+            multiply n by 10
+        end repeat
+        return result
+    else if the Kind of op is "#"
+        return value * 10 + the FirstValue of op
+    else
+        fail "I missed something"
+    end if
+end function
+
 parse_input
-say it
+
 
 # TODO: solve day 5 part 1
 say "ANSWER:", "TODO"
