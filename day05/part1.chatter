@@ -1,0 +1,51 @@
+# Day 5 — Part 1
+#
+# Run with:
+#     ./run.py 5 1 --example     # against part1.example.txt
+#     ./run.py 5 1               # against input.txt
+#
+# Print the final answer using:
+#     say "ANSWER:", value
+# Anything else printed via `say` is ignored by run.py (treated as debug).
+
+use extract_integers_from from "std:parser"
+use split from "std:string"
+use get_input from "../util/io"
+
+struct Operation
+    string Kind
+    number FirstValue
+    number SecondValue
+end struct
+
+function parse1input takes string s returns Operation is
+    extract_integers_from s
+    constant ints is it
+    if s contains "[oct]"
+        return make Operation with Kind "oct", FirstValue 0, SecondValue 0
+    else if s contains "[bksp]"
+        return make Operation with Kind "bksp", FirstValue 0, SecondValue 0
+    else if s contains "*"
+        return make Operation with Kind "*", FirstValue item 1 of ints, SecondValue 0
+    else if s contains "/"
+        return make Operation with Kind "/", FirstValue item 1 of ints, SecondValue 0
+    else if s contains "->"
+        return make Operation with Kind "->", FirstValue item 1 of ints, SecondValue item 2 of ints
+    else
+        say s
+        return make Operation with Kind "#", FirstValue item 1 of ints, SecondValue 0
+    end if
+end function
+
+function parse_input returns list of Operation is 
+    get_input
+    split item 1 of it on " "
+    map it using the result of parse1input it
+    return it
+end function
+
+parse_input
+say it
+
+# TODO: solve day 5 part 1
+say "ANSWER:", "TODO"
