@@ -8,6 +8,9 @@
 #     say "ANSWER:", value
 # Anything else printed via `say` is ignored by run.py (treated as debug).
 
+use sum from "std:math"
+use union_in_place from "std:set"
+use enlist from "std:list"
 use extract_integers_from from "std:parser"
 use split from "std:string"
 use get_input from "../util/io"
@@ -88,8 +91,39 @@ function apply_operation takes Operation op to number value returns number is
     end if
 end function
 
+
+struct CacheKey
+    number RemainingButtonPresses
+    number Value
+end struct
+
+constant cache is an empty dictionary from CacheKey to unique list of number
+
 parse_input
+constant operations is it
+
+function get_reachables takes number remaining_button_presses from number value returns unique list of number is
+    if remaining_button_presses is 0
+        return an empty unique list of number
+    end if
+    constant key is make CacheKey with RemainingButtonPresses remaining_button_presses, Value value
+    if cache contains key
+        return the value of key in cache
+    end if
+
+    constant result is an empty unique list of number
+    repeat with op in operations
+        apply_operation op to value
+        add it to result
+        get_reachables remaining_button_presses - 1 from it
+        union_in_place result with it
+    end repeat
+    change the value of key in cache to result
+    return result
+end function
 
 
-# TODO: solve day 5 part 1
-say "ANSWER:", "TODO"
+get_reachables 3 from 0
+enlist it
+sum it
+say "ANSWER:", it
