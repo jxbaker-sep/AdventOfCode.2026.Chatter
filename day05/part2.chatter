@@ -99,7 +99,7 @@ function get_reachables returns unique list of number is
     make_queue_with 0
     constant queue is it
 
-    repeat while length of queue is greater than 0
+    repeat while queue is not empty
         dequeue queue
         constant current is it
         repeat with op in operations
