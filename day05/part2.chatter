@@ -8,8 +8,114 @@
 #     say "ANSWER:", value
 # Anything else printed via `say` is ignored by run.py (treated as debug).
 
+use make_queue_with, enqueue, dequeue from "std:queue"
+use sum from "std:math"
+use enlist from "std:list"
+use extract_integers_from from "std:parser"
+use split from "std:string"
 use get_input from "../util/io"
-constant input is the result of get_input
 
-# TODO: solve day 5 part 2
-say "ANSWER:", "TODO"
+struct Operation
+    string Kind
+    number FirstValue
+    number SecondValue
+end struct
+
+function parse1input takes string s returns Operation is
+    extract_integers_from s
+    constant ints is it
+    if s contains "[oct]"
+        return make Operation with Kind "oct", FirstValue 0, SecondValue 0
+    else if s contains "[bksp]"
+        return make Operation with Kind "bksp", FirstValue 0, SecondValue 0
+    else if s contains "*"
+        return make Operation with Kind "*", FirstValue item 1 of ints, SecondValue 0
+    else if s contains "/"
+        return make Operation with Kind "/", FirstValue item 1 of ints, SecondValue 0
+    else if s contains "->"
+        return make Operation with Kind "->", FirstValue item 1 of ints, SecondValue item 2 of ints
+    else
+        return make Operation with Kind "#", FirstValue item 1 of ints, SecondValue 0
+    end if
+end function
+
+function parse_input returns list of Operation is 
+    get_input
+    split item 1 of it on " "
+    map it using the result of parse1input it
+    return it
+end function
+
+function apply_operation takes Operation op to number value returns number is
+    if the Kind of op is "oct"
+        variable temp is value
+        variable result is 0
+        variable n is 1
+        repeat while temp is greater than 0
+            constant digit is temp mod 8
+            divide temp by 8
+            change result to result + digit * n
+            multiply n by 10
+        end repeat
+        return result
+    else if the Kind of op is "bksp"
+        return value / 10
+    else if the Kind of op is "*"
+        return value * the FirstValue of op
+    else if the Kind of op is "/"
+        return value / the FirstValue of op
+    else if the Kind of op is "->"
+        if value is 0 
+            if the FirstValue of op is 0
+                return the SecondValue of op
+            end if
+            return 0
+        end if
+        variable temp is value
+        variable result is 0
+        variable n is 1
+        repeat while temp is greater than 0
+            variable digit is temp mod 10
+            if the FirstValue of op is digit
+                change digit to the SecondValue of op
+            end if
+            divide temp by 10
+            change result to result + digit * n
+            multiply n by 10
+        end repeat
+        return result
+    else if the Kind of op is "#"
+        return value * 10 + the FirstValue of op
+    else
+        fail "I missed something"
+    end if
+end function
+
+parse_input
+constant operations is it
+
+function get_reachables returns unique list of number is
+    constant seen is unique list of 0
+    make_queue_with 0
+    constant queue is it
+
+    repeat while length of queue is greater than 0
+        dequeue queue
+        constant current is it
+        repeat with op in operations
+            apply_operation op to current
+            if it is greater than 9999 or seen contains it
+                next repeat
+            end if
+            add it to seen
+            enqueue queue with it
+        end repeat
+    end repeat
+    return seen
+end function
+
+
+get_reachables
+enlist it
+sum it
+say "ANSWER:", it
