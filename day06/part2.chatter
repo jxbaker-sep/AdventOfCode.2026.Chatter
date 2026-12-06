@@ -76,6 +76,9 @@ repeat with y from 2 to size_of_grid - 1
                 append proposed to row
                 add proposed to seen
                 change current to proposed
+                if list of 1, 2, 3, 2026 contains proposed
+                    say proposed, length of row, y
+                end if
                 exit repeat
             end if 
         end repeat
