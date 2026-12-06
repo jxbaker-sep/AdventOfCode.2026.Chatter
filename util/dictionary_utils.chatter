@@ -1,0 +1,7 @@
+
+struct KeyValuePair over T, K is
+    T Key
+    K Value
+end struct
+
+export get_pairs_from over T, K takes dictionary from T to K dict returns list of KeyValuePair over T, Ks

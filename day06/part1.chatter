@@ -1,0 +1,65 @@
+use parse, split from "std:string"
+use extract_integers_from from "std:parser"
+use get_input from "../util/io"
+use make_queue_with, enqueue, dequeue from "std:queue"
+use max from "std:math"
+
+get_input
+
+constant grid is an empty dictionary from number to unique list of number
+
+repeat with line in it
+    split line on "-"
+    constant splitted is it
+    parse item 1 of splitted
+    constant head is it
+    if grid does not contain head
+        change the value of head in grid to an empty unique list of number
+    end if
+    extract_integers_from item 2 of splitted
+    repeat with neighbor in it
+        add neighbor to the value of head in grid
+    end repeat
+
+    repeat with tail in it
+        if grid does not contain tail
+            change the value of tail in grid to an empty unique list of number
+        end if
+        add head to the value of tail in grid
+    end repeat
+end repeat
+
+constant distance_from_edge is an empty dictionary from number to number
+variable current is -1
+repeat with key in keys of grid
+    if list of 2, 3 contains the length of the value of key in grid
+        # is corner or edge
+        change the value of key in distance_from_edge to 0
+        change current to key # arbitrary starting point
+    end if
+end repeat
+
+make_queue_with current
+constant queue is it
+repeat with key in keys of distance_from_edge
+    enqueue queue with key
+end repeat
+
+repeat while queue is not empty
+    dequeue queue
+    constant my_distance is the value of it in distance_from_edge
+    repeat with neighbor in the value of it in grid
+        if distance_from_edge does not contain neighbor
+            change the value of neighbor in distance_from_edge to my_distance + 1
+            enqueue queue with neighbor
+        end if
+    end repeat
+end repeat
+
+max values of distance_from_edge
+constant needle is it
+repeat with key in keys of distance_from_edge
+    if the value of key in distance_from_edge is needle
+        say "ANSWER:", key
+    end if
+end repeat
