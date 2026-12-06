@@ -1,15 +1,123 @@
-# Day 6 — Part 2
-#
-# Run with:
-#     ./run.py 6 2 --example     # against part2.example.txt
-#     ./run.py 6 2               # against input.txt
-#
-# Print the final answer using:
-#     say "ANSWER:", value
-# Anything else printed via `say` is ignored by run.py (treated as debug).
-
+use parse, split from "std:string"
+use extract_integers_from from "std:parser"
 use get_input from "../util/io"
-constant input is the result of get_input
+use intersection from "std:set"
 
-# TODO: solve day 6 part 2
+get_input
+
+constant connections is an empty dictionary from number to unique list of number
+
+repeat with line in it
+    split line on "-"
+    constant splitted is it
+    parse item 1 of splitted
+    constant head is it
+    if connections does not contain head
+        change the value of head in connections to an empty unique list of number
+    end if
+    extract_integers_from item 2 of splitted
+    repeat with neighbor in it
+        add neighbor to the value of head in connections
+    end repeat
+
+    repeat with tail in it
+        if connections does not contain tail
+            change the value of tail in connections to an empty unique list of number
+        end if
+        add head to the value of tail in connections
+    end repeat
+end repeat
+
+constant grid is an empty list of list of number
+# construct the first row
+# find any corner
+variable current is -1
+repeat with key in keys of connections
+    if the length of the value of key in connections is 2
+        change current to key
+    end if
+end repeat
+
+constant seen is unique list of current
+variable row is list of current
+append row to grid
+repeat forever
+    repeat with proposed in the value of current in connections
+        if seen does not contain proposed and the length of the value of proposed in connections is not 4
+            append proposed to row
+            add proposed to seen
+            change current to proposed
+            exit repeat
+        end if 
+    end repeat
+    if the length of the value of current in connections is 2
+        exit repeat
+    end if
+end repeat
+
+constant size_of_grid is the length of row
+repeat with y from 2 to size_of_grid - 1
+    change row to an empty list of number
+    append row to grid
+    change current to item 1 of item y  - 1 of grid
+
+    repeat with proposed in the value of current in connections
+        if seen does not contain proposed 
+            append proposed to row
+            add proposed to seen
+            change current to proposed
+            exit repeat
+        end if 
+    end repeat
+
+    repeat forever
+        repeat with proposed in the value of current in connections
+            if seen does not contain proposed and list of 3, 4 contains the length of the value of proposed in connections
+                intersection the value of proposed in connections with seen
+                if list of 1, 2 contains the length of it
+                    append proposed to row
+                    add proposed to seen
+                    change current to proposed
+                    exit repeat
+                end if
+            end if 
+        end repeat
+        if the length of row is greater than 1 and the length of the value of current in connections is 3
+            exit repeat
+        end if
+    end repeat
+end repeat 
+
+# Find last row
+change row to an empty list of number
+append row to grid
+change current to item 1 of item end - 1 of grid
+
+repeat with proposed in the value of current in connections
+    if seen does not contain proposed 
+        append proposed to row
+        add proposed to seen
+        change current to proposed
+        exit repeat
+    end if 
+end repeat
+
+repeat forever
+    repeat with proposed in the value of current in connections
+        if seen does not contain proposed
+            append proposed to row
+            add proposed to seen
+            change current to proposed
+            exit repeat
+        end if
+    end repeat
+    if the length of the value of current in connections is 2
+        exit repeat
+    end if
+end repeat
+
+
+say grid
+
+
 say "ANSWER:", "TODO"
