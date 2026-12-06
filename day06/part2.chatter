@@ -1,7 +1,6 @@
 use parse, split from "std:string"
 use extract_integers_from from "std:parser"
 use get_input from "../util/io"
-use intersection from "std:set"
 
 get_input
 
@@ -71,18 +70,16 @@ repeat with y from 2 to size_of_grid - 1
     end repeat
 
     repeat forever
+        constant above is the value of (item (length of row + 1) of item (y - 1) of grid) in connections
         repeat with proposed in the value of current in connections
-            if seen does not contain proposed and list of 3, 4 contains the length of the value of proposed in connections
-                intersection the value of proposed in connections with seen
-                if list of 1, 2 contains the length of it
-                    append proposed to row
-                    add proposed to seen
-                    change current to proposed
-                    exit repeat
-                end if
+            if seen does not contain proposed and above contains proposed
+                append proposed to row
+                add proposed to seen
+                change current to proposed
+                exit repeat
             end if 
         end repeat
-        if the length of row is greater than 1 and the length of the value of current in connections is 3
+        if the length of the value of current in connections is 3
             exit repeat
         end if
     end repeat
