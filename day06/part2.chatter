@@ -1,3 +1,4 @@
+use range from "std:list"
 use parse, split from "std:string"
 use extract_integers_from from "std:parser"
 use get_input from "../util/io"
@@ -54,6 +55,9 @@ repeat forever
     end if
 end repeat
 
+range 1 to 2026
+map it using list of 0, 0
+constant coordinates is it
 constant size_of_grid is the length of row
 repeat with y from 2 to size_of_grid - 1
     change row to an empty list of number
@@ -77,7 +81,7 @@ repeat with y from 2 to size_of_grid - 1
                 add proposed to seen
                 change current to proposed
                 if list of 1, 2, 3, 2026 contains proposed
-                    say proposed, length of row, y
+                    change item proposed of coordinates to list of length of row, y
                 end if
                 exit repeat
             end if 
@@ -116,8 +120,51 @@ repeat forever
     end if
 end repeat
 
+function rotate takes list of number coord returns list of number is
+    constant x is item 1 of coord
+    constant y is item 2 of coord
+    return list of (size_of_grid + 1 - y), x
+end function
 
-say grid
+function flip takes list of number coord returns list of number is
+    constant x is item 1 of coord
+    constant y is item 2 of coord
+    return list of (size_of_grid + 1 - x), y
+end function
+
+repeat with rotates from 0 to 3
+    repeat with flips from 0 to 1
+        variable c1 is item 1 of coordinates
+        variable c2 is item 2 of coordinates
+        variable c3 is item 3 of coordinates
+        variable c2026 is item 2026 of coordinates
+        repeat rotates times
+            change c1 to the result of rotate c1
+            change c2 to the result of rotate c2
+            change c3 to the result of rotate c3
+            change c2026 to the result of rotate c3
+        end repeat
+        repeat flips times
+            change c1 to the result of flip c1
+            change c2 to the result of flip c2
+            change c3 to the result of flip c3
+            change c2026 to the result of flip c3
+        end repeat
+        constant dx is 47 - item 1 of c1
+        constant dy is 30 - item 2 of c1
+        add dx to item 1 of c1
+        add dy to item 2 of c1
+        add dx to item 1 of c2
+        add dy to item 2 of c2
+        add dx to item 1 of c3
+        add dy to item 2 of c3
+        add dx to item 1 of c2026
+        add dy to item 2 of c2026
+
+        if c2 is list of 29, 59 and c3 is list of 56, 35
+            say "ANSWER:", item 1 of c2026 & "," & item 2 of c2026
+        end if
+    end repeat
+end repeat
 
 
-say "ANSWER:", "TODO"
