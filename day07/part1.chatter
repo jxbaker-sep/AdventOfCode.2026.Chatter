@@ -70,5 +70,4 @@ end function
 
 find_coordinate "SHOVEL"
 
-# TODO: solve day 7 part 1
 say "ANSWER:", it

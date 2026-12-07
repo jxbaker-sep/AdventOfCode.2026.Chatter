@@ -1,15 +1,121 @@
-# Day 7 — Part 2
-#
-# Run with:
-#     ./run.py 7 2 --example     # against part2.example.txt
-#     ./run.py 7 2               # against input.txt
-#
-# Print the final answer using:
-#     say "ANSWER:", value
-# Anything else printed via `say` is ignored by run.py (treated as debug).
-
+use split from "std:string"
+use add_point, subtract_point, Point from "../util/point"
 use get_input from "../util/io"
-constant input is the result of get_input
+use extract_integers_from from "std:parser"
 
-# TODO: solve day 7 part 2
-say "ANSWER:", "TODO"
+struct Instruction
+    string Kind
+    Point Point
+    string Left
+    string Right
+end struct
+
+
+get_input
+
+constant instructions is an empty dictionary from string to Instruction
+repeat with line in it
+    split line on " "
+    constant label is item 1 of it
+    if line contains "is at"
+        extract_integers_from line
+        constant p is make Point with X item 1 of it, Y item 2 of it
+        constant instruction is make Instruction with Kind "is", Point p, Left "", Right ""
+        change the value of label in instructions to instruction
+    else if line contains "from"
+        extract_integers_from line
+        constant p is make Point with X item 1 of it, Y item 2 of it
+        split line on " "
+        constant left is item end of it
+        constant instruction is make Instruction with Kind "from", Point p, Left left, Right ""
+        change the value of label in instructions to instruction
+    else if line contains "between"
+        split line on " "
+        constant left is item end - 2 of it
+        constant right is item end of it
+        constant p is make Point with X 0, Y 0
+        constant instruction is make Instruction with Kind "between", Point p, Left left, Right right
+        change the value of label in instructions to instruction
+    else
+        fail "missed something. Line is:", line
+    end if
+end repeat
+
+repeat with key in the keys of instructions
+    constant instruction is the value of key in instructions
+    constant labels is list of the Left of instruction, the Right of instruction
+    repeat with label in labels
+        if label is not "" and instructions does not contain label
+            if the Kind of instruction is "from"
+                constant point is make Point with X -1 * the X of the Point of instruction, Y -1 * the Y of the Point of instruction
+                constant new_instruction is make Instruction with Kind "from", Point point, Left key, Right ""
+                change the value of label in instructions to new_instruction
+            else if the Kind of instruction is "between"
+                constant point is make Point with X 0, Y 0
+                if label is the Left of instruction
+                    constant new_instruction is make Instruction with Kind "left", Point point, Left key, Right the Right of instruction
+                    change the value of label in instructions to new_instruction
+                else
+                    constant new_instruction is make Instruction with Kind "right", Point point, Left the Left of instruction, Right key
+                    change the value of label in instructions to new_instruction
+                end if
+            else 
+                say label, instruction
+            end if
+        end if
+    end repeat
+end repeat
+
+constant found is an empty dictionary from string to Point
+
+function find_coordinate takes string label returns Point is
+    if found contains label
+        return the value of label in found
+    end if
+    say label, instructions
+    constant instruction is the value of label in instructions
+    if the Kind of instruction is "is"
+        return the Point of instruction
+    else if the Kind of instruction is "from"
+        find_coordinate the Left of instruction
+        add_point it with the Point of instruction
+        change the value of label in found to it
+        return it
+    else if the Kind of instruction is "between"
+        find_coordinate the Left of instruction
+        constant left is it
+        find_coordinate the Right of instruction
+        constant right is it
+        add_point left with right
+        constant point is make Point with X (X of left + X of right) / 2, Y (Y of right + Y of left) / 2
+        change the value of label in found to point
+        return point
+    else if the Kind of instruction is "left"
+        find_coordinate the Left of instruction
+        constant left is it
+        find_coordinate the Right of instruction
+        constant right is it
+        subtract_point left from right
+        subtract_point it from left
+        constant point is make Point with X X of it, Y Y of it
+        change the value of label in found to point
+        return point
+    else if the Kind of instruction is "right"
+        find_coordinate the Left of instruction
+        constant left is it
+        find_coordinate the Right of instruction
+        constant right is it
+        subtract_point left from right
+        add_point it with right
+        constant point is make Point with X X of it, Y Y of it
+        change the value of label in found to point
+        return point
+    else
+        fail "What did I miss?", instruction
+    end if
+end function
+
+
+find_coordinate "X"
+
+say "ANSWER:", it
