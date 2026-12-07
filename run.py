@@ -361,7 +361,7 @@ def main() -> int:
         if m and answer is None:
             answer = m.group(1)
         else:
-            print(f"  [debug] {line}", file=sys.stderr)
+            print(f"{line}")
             sys.stderr.flush()
     returncode = proc.wait()
     stderr_thread.join()
