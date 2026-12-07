@@ -1,7 +1,7 @@
 export struct Point
   number X
   number Y
-  format is "(" & X of it & "," & Y of it & ")"
+  format is X of it & "," & Y of it
 end struct
 
 export constant north is make Point with X 0, Y -1

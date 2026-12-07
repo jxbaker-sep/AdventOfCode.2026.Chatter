@@ -1,0 +1,15 @@
+# Day 7 — Part 2
+#
+# Run with:
+#     ./run.py 7 2 --example     # against part2.example.txt
+#     ./run.py 7 2               # against input.txt
+#
+# Print the final answer using:
+#     say "ANSWER:", value
+# Anything else printed via `say` is ignored by run.py (treated as debug).
+
+use get_input from "../util/io"
+constant input is the result of get_input
+
+# TODO: solve day 7 part 2
+say "ANSWER:", "TODO"
