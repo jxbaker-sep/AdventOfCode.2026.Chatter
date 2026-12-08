@@ -28,12 +28,10 @@ for n, line in enumerate(open(path), 1):
         solver.add(x == fx + int(m[2]), y == fy + int(m[3]))
     elif m := re.fullmatch(r"(\w+) is between (\w+) and (\w+)", line):
         (x, y), (ax, ay), (bx, by) = point(m[1]), point(m[2]), point(m[3])
-        solver.add(2 * x == ax + bx, 2 * y == ay + by)
+        solver.add(x == (ax + bx) / 2, y == (ay + by) / 2)
     else:
         sys.exit(f"line {n}: unrecognised rule: {line!r}")
 
-if target not in points:
-    sys.exit(f"{target} does not appear in {path}")
 if solver.check() != sat:
     sys.exit("rules are contradictory (unsat)")
 

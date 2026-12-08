@@ -1,0 +1,33 @@
+# Day 8 — Part 1
+#
+# Run with:
+#     ./run.py 8 1 --example     # against part1.example.txt
+#     ./run.py 8 1               # against input.txt
+#
+# Print the final answer using:
+#     say "ANSWER:", value
+# Anything else printed via `say` is ignored by run.py (treated as debug).
+
+use split from "std:string"
+use extract_integers_from from "std:parser"
+use get_input from "../util/io"
+
+get_input
+constant input is it
+split item 1 of input on " "
+variable password is item 2 of it
+extract_integers_from item 2 of input
+constant password_start is item 1 of it
+extract_integers_from item 3 of input
+constant password_length is item 1 of it
+
+variable n is 0
+repeat while the length of password is less than password_start + password_length
+    add 1 to n
+    repeat with index from n + n - 1 down to n
+        change password to password & character index of password
+    end repeat
+end repeat
+
+# TODO: solve day 8 part 1
+say "ANSWER:", characters password_start to password_start + password_length - 1 of password
