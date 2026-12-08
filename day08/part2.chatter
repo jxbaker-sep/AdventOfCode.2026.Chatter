@@ -75,5 +75,5 @@ function compute_password returns string is
 end function
 
 compute_password
-# gcmmccjhgcjhmccj not correct
+say length of sparse_string
 say "ANSWER:", it
