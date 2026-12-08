@@ -1,15 +1,79 @@
-# Day 8 — Part 2
-#
-# Run with:
-#     ./run.py 8 2 --example     # against part2.example.txt
-#     ./run.py 8 2               # against input.txt
-#
-# Print the final answer using:
-#     say "ANSWER:", value
-# Anything else printed via `say` is ignored by run.py (treated as debug).
-
+use split from "std:string"
+use extract_integers_from from "std:parser"
 use get_input from "../util/io"
-constant input is the result of get_input
+use isqrt from "std:math"
 
-# TODO: solve day 8 part 2
-say "ANSWER:", "TODO"
+get_input
+constant input is it
+split item 1 of input on " "
+constant seed is item 2 of it
+extract_integers_from item 2 of input
+constant large_offset is 100_000_000_000_000
+constant password_start is item 1 of it + large_offset
+extract_integers_from item 3 of input
+constant password_length is item 1 of it
+
+constant sparse_string is an empty dictionary from number to string
+repeat with n from 1 to the length of seed
+    change the value of n in sparse_string to character n of seed 
+end repeat
+
+function find_group takes number y returns number is
+    if y is less than or equal to length of seed
+        return 0
+    end if
+    constant z is y - length of seed - 1
+    isqrt 8 * z + 1
+    return (it - 1) / 2 + 1
+end function
+
+function group_to_offset takes number group returns number is
+    return length of seed - 1 + group * (group + 1) / 2 - 3 * (group - 1)
+end function
+
+function group_to_first_y takes number group returns number is
+    return length of seed + 1 + group * (group - 1) / 2
+end function
+
+# repeat with n from length of seed + 1 to 27
+#     find_group n
+#     constant group is it
+#     group_to_first_y group
+#     constant group_start is it
+#     group_to_offset group
+#     constant group_offset is it
+#     constant offset is group_offset + (n - group_start) * 2
+#     say n, group, offset
+# end repeat
+
+function find_letter takes number n returns string is
+    find_group n
+    constant group is it
+    group_to_first_y group
+    constant group_start is it
+    group_to_offset group
+    constant group_offset is it
+    constant offset is group_offset + (n - group_start) * 2
+
+    constant index is n - offset
+    if sparse_string contains index
+        return the value of index in sparse_string
+    end if
+
+    find_letter index
+    change the value of index in sparse_string to it
+    return it
+end function
+
+function compute_password returns string is
+    variable result is ""
+    repeat with n from password_start to password_start + password_length - 1
+        find_letter n
+        change result to result & it
+    end repeat
+    return result
+end function
+
+compute_password
+# gcmmccjhgcjhmccj not correct
+say "ANSWER:", it

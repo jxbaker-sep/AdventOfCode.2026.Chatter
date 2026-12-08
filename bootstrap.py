@@ -122,20 +122,10 @@ def extract_examples(page: str) -> dict[int, tuple[str, str | None]]:
     return results
 
 
-CHATTER_STUB = """# Day {n} — Part {part}
-#
-# Run with:
-#     ./run.py {n} {part} --example     # against part{part}.example.txt
-#     ./run.py {n} {part}               # against input.txt
-#
-# Print the final answer using:
-#     say "ANSWER:", value
-# Anything else printed via `say` is ignored by run.py (treated as debug).
-
+CHATTER_STUB = """
 use get_input from "../util/io"
-constant input is the result of get_input
+get_input
 
-# TODO: solve day {n} part {part}
 say "ANSWER:", "TODO"
 """
 
