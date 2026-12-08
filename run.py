@@ -2,14 +2,15 @@
 """Run an Advent of Code / Chatter day part and verify its output.
 
 Usage:
-    ./run.py <day> <part> [--example] [--expected <file>] [--no-verify]
-    ./run.py [<day> [<part>]] --all [--force-slow]
+    ./run.py <day> <part> [--example] [--expected <file>] [--no-verify] [--no-warn]
+    ./run.py [<day> [<part>]] --all [--force-slow] [--no-warn]
 
     ./run.py 1 1                  # runs day01/part1.chatter on input.txt,
                                   # verifies against day01/part1.expected
     ./run.py 1 1 --example        # runs against part1.example.txt,
                                   # verifies against part1.example.expected
     ./run.py 1 1 --no-verify      # just run; print everything; don't check
+    ./run.py 1 1 --no-warn        # silence Chatter's compiler warnings
 
     ./run.py --all                # regression: every day
     ./run.py 1 --all              # regression: every part of day 1
@@ -50,11 +51,18 @@ CHATTER_REPO = Path(os.environ.get("CHATTER_HOME", "/Users/jxbaker/dev/chatter-l
 ANSWER_RE = re.compile(r"^ANSWER:\s*(.*?)\s*$")
 
 
-def chatter_command(script: Path, input_path: Path) -> tuple[list[str], Path | None]:
-    """Build the command + cwd for invoking the Chatter interpreter."""
+def chatter_command(
+    script: Path, input_path: Path, no_warn: bool = False
+) -> tuple[list[str], Path | None]:
+    """Build the command + cwd for invoking the Chatter interpreter.
+
+    Chatter options (like --no-warn) must come before the script path;
+    anything after it is passed to the script.
+    """
+    opts = ["--no-warn"] if no_warn else []
     override = os.environ.get("CHATTER_CMD")
     if override:
-        return override.split() + [str(script), str(input_path)], None
+        return override.split() + opts + [str(script), str(input_path)], None
 
     # Use the local ts-node from the chatter checkout. Running with cwd set to
     # CHATTER_REPO makes node resolve ts-node from its node_modules without a
@@ -62,11 +70,11 @@ def chatter_command(script: Path, input_path: Path) -> tuple[list[str], Path | N
     ts_node = CHATTER_REPO / "node_modules" / ".bin" / "ts-node"
     src_cli = CHATTER_REPO / "src" / "index.ts"
     if ts_node.is_file() and src_cli.is_file():
-        return [str(ts_node), str(src_cli), str(script), str(input_path)], CHATTER_REPO
+        return [str(ts_node), str(src_cli), *opts, str(script), str(input_path)], CHATTER_REPO
 
     dist_cli = CHATTER_REPO / "dist" / "index.js"
     if dist_cli.is_file():
-        return ["node", str(dist_cli), str(script), str(input_path)], None
+        return ["node", str(dist_cli), *opts, str(script), str(input_path)], None
 
     raise FileNotFoundError(
         f"Could not find a Chatter entrypoint. Tried {ts_node} and {dist_cli}. "
@@ -141,10 +149,10 @@ def regression_cases(
 
 
 def run_case(
-    script: Path, input_path: Path, expected_path: Path
+    script: Path, input_path: Path, expected_path: Path, no_warn: bool = False
 ) -> tuple[str | None, list[str]]:
     """Run one regression case. Returns (failure reason or None, output)."""
-    cmd, cwd = chatter_command(script, input_path)
+    cmd, cwd = chatter_command(script, input_path, no_warn)
     proc = subprocess.run(
         cmd, cwd=cwd, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -162,7 +170,9 @@ def run_case(
     return None, output
 
 
-def run_regression(day: int | None, part: str | None, force_slow: bool) -> int:
+def run_regression(
+    day: int | None, part: str | None, force_slow: bool, no_warn: bool = False
+) -> int:
     """Run all cases of a part, a day, or every day."""
     if day is None:
         ddirs = sorted(p for p in REPO_ROOT.glob("day[0-9][0-9]") if p.is_dir())
@@ -210,7 +220,7 @@ def run_regression(day: int | None, part: str | None, force_slow: bool) -> int:
                 # Say what's running, for cases that take a while.
                 if sys.stdout.isatty():
                     print(f"…  {case}", end="", flush=True)
-                reason, output = run_case(script, input_path, expected_path)
+                reason, output = run_case(script, input_path, expected_path, no_warn)
                 if sys.stdout.isatty():
                     print("\r\033[K", end="")
             else:
@@ -261,6 +271,9 @@ def main() -> int:
                     help="Write the answer to the expected file. "
                          "Errors if the expected file already exists; use "
                          "this only to record a freshly-confirmed answer.")
+    ap.add_argument("--no-warn", action="store_true",
+                    help="Pass --no-warn to Chatter to silence its compiler "
+                         "warnings. Errors are still shown.")
     ap.add_argument("--force-slow", action="store_true",
                     help="Run even if a part<N>.slow marker exists next to "
                          "the solution. By default such parts are skipped.")
@@ -274,7 +287,7 @@ def main() -> int:
                      "--no-verify, or --save")
         if args.part and not re.fullmatch(r"[12][a-z]?", args.part):
             ap.error(f"invalid part {args.part!r}")
-        return run_regression(args.day, args.part, args.force_slow)
+        return run_regression(args.day, args.part, args.force_slow, args.no_warn)
     if args.day is None or args.part is None:
         ap.error("<day> and <part> are required unless --all is given")
 
@@ -333,7 +346,7 @@ def main() -> int:
             print(f"error: missing {required}", file=sys.stderr)
             return 2
 
-    cmd, cwd = chatter_command(script, input_path)
+    cmd, cwd = chatter_command(script, input_path, args.no_warn)
     print(f"$ {' '.join(cmd)}", file=sys.stderr)
 
     # Stream stdout line-by-line so debug lines surface immediately on
