@@ -2,6 +2,9 @@
 use get_input from "../util/io"
 use Point, north, south, east, west from "../util/point"
 use make_set, join_set from "../util/disjointset"
+use copy_grid from "../util/grid"
+use make_queue_with, enqueue, dequeue from "std:queue"
+
 
 struct Cell
     number Left
@@ -143,14 +146,14 @@ constant queue is it
 variable expected_live_cells is height * width
 repeat with y from 1 to height
     repeat with x from 1 to width
-        if item x of item y of original_grid is "#"
+        if item x of item y of original_grid is the value of "#" in cell_types
             subtract 1 from expected_live_cells
         end if
     end repeat
 end repeat
 
-function grid_status takes list of list of character grid returns string is # complete, failed, indeterminate
-    constant sets is list of list of number
+function grid_status takes list of list of Cell grid returns string is # complete, failed, indeterminate
+    constant sets is an empty list of list of number
     repeat with y from 1 to height
         repeat with x from 1 to width
             make_set
@@ -162,26 +165,27 @@ function grid_status takes list of list of character grid returns string is # co
         repeat with x from 1 to width
             constant cell is item x of item y of grid
             if the Top of cell is 1
-                join item x of item y of sets with item x of item y - 1 of sets
+                join_set item x of item y of sets with item x of item y - 1 of sets
             end if
             if the Bottom of cell is 1
-                join item x of item y of sets with item x of item y + 1 of sets
+                join_set item x of item y of sets with item x of item y + 1 of sets
             end if
             if the Left of cell is 1
-                join item x of item y of sets with item x - 1 of item y of sets
+                join_set item x of item y of sets with item x - 1 of item y of sets
             end if
             if the Right of cell is 1
-                join item x of item y of sets with item x + 1 of item y of sets
+                join_set item x of item y of sets with item x + 1 of item y of sets
             end if
         end repeat
     end repeat
+    return ""
 end function
 
-repeat while queue is not empty
-    dequeue original_grid
-    copy_grid it
-    populate_grid it with true
-end repeat
+# repeat while queue is not empty
+#     dequeue original_grid
+#     copy_grid it
+#     populate_grid it with true
+# end repeat
 
 variable total_cost is 0
 
