@@ -1,5 +1,221 @@
 
 use get_input from "../util/io"
-get_input
+use Point, north, south, east, west from "../util/point"
+use make_set, join_set from "../util/disjointset"
 
-say "ANSWER:", "TODO"
+struct Cell
+    number Left
+    number Right
+    number Top
+    number Bottom
+end struct
+
+constant cell_types is an empty dictionary from string to Cell
+change the value of "." in cell_types to make Cell with Left  0, Right  0, Top  0, Bottom  0
+change the value of "#" in cell_types to make Cell with Left -1, Right -1, Top -1, Bottom -1
+change the value of "|" in cell_types to make Cell with Left -1, Right -1, Top  1, Bottom  1
+change the value of "-" in cell_types to make Cell with Left  1, Right  1, Top -1, Bottom -1
+change the value of "7" in cell_types to make Cell with Left  1, Right -1, Top -1, Bottom  1
+change the value of "F" in cell_types to make Cell with Left -1, Right  1, Top -1, Bottom  1
+change the value of "J" in cell_types to make Cell with Left  1, Right -1, Top  1, Bottom -1
+change the value of "L" in cell_types to make Cell with Left -1, Right  1, Top  1, Bottom -1
+
+constant reverse_cell_types is an empty dictionary from Cell to string
+repeat with key in the keys of cell_types
+    change the value of (the value of key in cell_types) in reverse_cell_types to key
+end repeat 
+
+function make_cells takes string line returns list of Cell is
+    constant cells is an empty list of Cell
+    repeat with i from 1 to length of line
+        append the value of character i of line in cell_types to cells
+    end repeat
+    return cells
+end function
+
+get_input
+map it using the result of make_cells it
+constant original_grid is it
+
+constant height is length of original_grid
+constant width is length of item 1 of original_grid
+
+function is_cell_good takes Cell cell returns boolean is
+    constant temp is list of Left of cell, the Right of cell, the Top of cell, the Bottom of cell
+    filter temp where it is 1
+    if the length of it is 2
+        return true
+    end if
+    filter temp where it is -1
+    if the length of it is at least 3
+        return true
+    end if
+    return false
+end function
+
+function populate_grid takes list of list of Cell grid is
+    variable changed is true
+    repeat while changed
+        change changed to false
+        repeat with y from 1 to height
+            repeat with x from 1 to width
+                constant cell is item x of item y of grid
+                is_cell_good cell
+                if it is true
+                    next repeat
+                end if
+
+                variable left is -1
+                if x is at least 2
+                    change left to the Right of item x - 1 of item y of grid
+                end if
+                variable right is -1
+                if x is at most width - 1
+                    change right to the Left of item x + 1 of item y of grid
+                end if
+                variable top is -1
+                if y is at least 2
+                    change top to the Bottom of item x of item y - 1 of grid
+                end if
+                variable bottom is -1
+                if y is at most height - 1
+                    change bottom to the Top of item x of item y + 1 of grid
+                end if
+
+                variable closeds is 0
+                variable opens is 0
+                repeat with border in list of left, right, top, bottom
+                    if border is 1
+                        add 1 to opens
+                    else if border is -1
+                        add 1 to closeds
+                    end if
+                end repeat
+
+                expect closeds to be at most 2
+                expect opens to be at most 2
+
+                if opens is 2
+                    if left is not 1
+                        change left to -1
+                    end if
+                    if right is not 1
+                        change right to -1
+                    end if
+                    if top is not 1
+                        change top to -1
+                    end if
+                    if bottom is not 1
+                        change bottom to -1
+                    end if
+                else if closeds is 2
+                    if left is not -1
+                        change left to 1
+                    end if
+                    if right is not -1
+                        change right to 1
+                    end if
+                    if top is not -1
+                        change top to 1
+                    end if
+                    if bottom is not -1
+                        change bottom to 1
+                    end if
+                end if
+
+                constant temp is make Cell with Left left, Top top, Right right, Bottom bottom
+                if temp is not cell
+                    change item x of item y of grid to temp
+                    change changed to true
+                end if
+            end repeat
+        end repeat
+    end repeat
+end function
+
+populate_grid original_grid
+
+copy_grid original_grid
+
+make_queue_with it
+constant queue is it
+
+variable expected_live_cells is height * width
+repeat with y from 1 to height
+    repeat with x from 1 to width
+        if item x of item y of original_grid is "#"
+            subtract 1 from expected_live_cells
+        end if
+    end repeat
+end repeat
+
+function grid_status takes list of list of character grid returns string is # complete, failed, indeterminate
+    constant sets is list of list of number
+    repeat with y from 1 to height
+        repeat with x from 1 to width
+            make_set
+            change item x of item y of sets to it
+        end repeat
+    end repeat
+
+    repeat with y from 1 to height
+        repeat with x from 1 to width
+            constant cell is item x of item y of grid
+            if the Top of cell is 1
+                join item x of item y of sets with item x of item y - 1 of sets
+            end if
+            if the Bottom of cell is 1
+                join item x of item y of sets with item x of item y + 1 of sets
+            end if
+            if the Left of cell is 1
+                join item x of item y of sets with item x - 1 of item y of sets
+            end if
+            if the Right of cell is 1
+                join item x of item y of sets with item x + 1 of item y of sets
+            end if
+        end repeat
+    end repeat
+end function
+
+repeat while queue is not empty
+    dequeue original_grid
+    copy_grid it
+    populate_grid it with true
+end repeat
+
+variable total_cost is 0
+
+constant letter_to_cost is dictionary "|" to 2, "-" to 3, "F" to 5, "7" to 7, "L" to 11, "J" to 13 
+
+repeat with y from 1 to height
+    variable temp is ""
+    repeat with x from 1 to width
+        variable letter is "*"
+        variable cell is item x of item y of original_grid
+        if reverse_cell_types contains cell
+            change letter to the value of cell in reverse_cell_types
+        end if
+
+        if letter is "*"
+            if the Left of cell is 1
+                change letter to "<"
+            else if the Right of cell is 1
+                change letter to ">"
+            else if the Bottom of cell is 1
+                change letter to "v"
+            else if the Top of cell is 1
+                change letter to "^"
+            end if
+        end if
+
+        change temp to temp & letter
+        if letter_to_cost contains letter
+            constant temp_cost is the value of letter in letter_to_cost
+            add temp_cost * (1 + y - 1 + (x - 1) * 1000) to total_cost
+        end if
+    end repeat
+    say temp
+end repeat
+
+
+say "ANSWER:", total_cost

@@ -11,3 +11,12 @@ export function gridify takes list of string strings returns list of list of str
     end repeat
     return result
 end function
+
+export function copy_grid over T takes list of list of T input returns list of list of T is
+    constant result is an empty list of list of T
+    repeat with line in input
+        map line using it
+        append it to result
+    end repeat
+    return result
+end function

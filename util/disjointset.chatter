@@ -21,7 +21,7 @@ export function find_root takes number set1 returns number is
     return it 
 end function
 
-export function union_sets takes
+export function join_set takes
     number set1
     with number set2
     returns number
