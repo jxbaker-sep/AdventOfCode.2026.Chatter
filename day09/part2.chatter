@@ -1,10 +1,8 @@
 
 use get_input from "../util/io"
-use Point, north, south, east, west from "../util/point"
-use make_set, join_set from "../util/disjointset"
+use Point from "../util/point"
 use copy_grid from "../util/grid"
-use make_queue_with, enqueue, dequeue from "std:queue"
-
+use clone_unique_list from "std:list"
 
 struct Cell
     number Left
@@ -56,7 +54,7 @@ function is_cell_good takes Cell cell returns boolean is
     return false
 end function
 
-function populate_grid takes list of list of Cell grid is
+function populate_grid takes list of list of Cell grid returns boolean is
     variable changed is true
     repeat while changed
         change changed to false
@@ -95,8 +93,12 @@ function populate_grid takes list of list of Cell grid is
                     end if
                 end repeat
 
-                expect closeds to be at most 2
-                expect opens to be at most 2
+                if closeds is at least 3
+                    return false
+                end if
+                if opens is at least 3
+                    return false
+                end if
 
                 if opens is 2
                     if left is not 1
@@ -126,22 +128,18 @@ function populate_grid takes list of list of Cell grid is
                     end if
                 end if
 
-                constant temp is make Cell with Left left, Top top, Right right, Bottom bottom
-                if temp is not cell
-                    change item x of item y of grid to temp
+                constant temp2 is make Cell with Left left, Top top, Right right, Bottom bottom
+                if temp2 is not cell
+                    change item x of item y of grid to temp2
                     change changed to true
                 end if
             end repeat
         end repeat
     end repeat
+    return true
 end function
 
 populate_grid original_grid
-
-copy_grid original_grid
-
-make_queue_with it
-constant queue is it
 
 variable expected_live_cells is height * width
 repeat with y from 1 to height
@@ -152,73 +150,180 @@ repeat with y from 1 to height
     end repeat
 end repeat
 
-function grid_status takes list of list of Cell grid returns string is # complete, failed, indeterminate
-    constant sets is an empty list of list of number
+function print_grid takes list of list of Cell grid is 
+    say ""
     repeat with y from 1 to height
+        variable temp is ""
         repeat with x from 1 to width
-            make_set
-            change item x of item y of sets to it
-        end repeat
-    end repeat
+            variable letter is "*"
+            variable cell is item x of item y of grid
+            if reverse_cell_types contains cell
+                change letter to the value of cell in reverse_cell_types
+            end if
 
-    repeat with y from 1 to height
-        repeat with x from 1 to width
-            constant cell is item x of item y of grid
-            if the Top of cell is 1
-                join_set item x of item y of sets with item x of item y - 1 of sets
+            if letter is "*"
+                if the Left of cell is 1
+                    change letter to "<"
+                else if the Right of cell is 1
+                    change letter to ">"
+                else if the Bottom of cell is 1
+                    change letter to "v"
+                else if the Top of cell is 1
+                    change letter to "^"
+                end if
             end if
-            if the Bottom of cell is 1
-                join_set item x of item y of sets with item x of item y + 1 of sets
-            end if
-            if the Left of cell is 1
-                join_set item x of item y of sets with item x - 1 of item y of sets
-            end if
-            if the Right of cell is 1
-                join_set item x of item y of sets with item x + 1 of item y of sets
-            end if
+
+            change temp to temp & letter
         end repeat
+        say temp
     end repeat
-    return ""
 end function
 
-# repeat while queue is not empty
-#     dequeue original_grid
-#     copy_grid it
-#     populate_grid it with true
-# end repeat
+function walk_and_fill_in takes list of list of Cell grid from Point start with unique list of Point starting_seen returns optional list of list of Cell is # complete, failed, indeterminate
+    # print_grid grid
+    clone_unique_list starting_seen
+    constant seen is it
+    say length of seen, expected_live_cells
+    add start to seen
+    variable current is start
+
+    repeat while true
+        # say current
+        constant cell is item (X of current) of item (Y of current) of grid
+        constant temp is list of the Right of cell, the Left of cell, the Top of cell, the Bottom of cell
+        filter temp where it is 1
+        constant outlets is it
+        if the length of outlets is not 2 # unfilled in cell
+            variable left is -1
+            variable x is the X of current
+            variable y is the Y of current
+            if x is at least 2
+                change left to the Right of item x - 1 of item y of grid
+            end if
+            variable right is -1
+            if x is at most width - 1
+                change right to the Left of item x + 1 of item y of grid
+            end if
+            variable top is -1
+            if y is at least 2
+                change top to the Bottom of item x of item y - 1 of grid
+            end if
+            variable bottom is -1
+            if y is at most height - 1
+                change bottom to the Top of item x of item y + 1 of grid
+            end if
+            variable temp3 is list of right, left, top, bottom
+            constant proposed_cell_types is an empty list of Cell
+            repeat with cell_type in the values of cell_types
+                constant temp2 is list of the Right of cell_type, the Left of cell_type, the Top of cell_type, the Bottom of cell_type
+                variable count_ok is 0
+                repeat with index from 1 to 4
+                    if item index of temp2 is 1 and item index of temp3 is not -1
+                        add 1 to count_ok
+                    end if
+                end repeat 
+                if count_ok is 2
+                    # one end should be connected
+                    variable connection_count is 0
+                    if the Left of cell_type is 1 and seen contains make Point with X x-1, Y y
+                        add 1 to connection_count
+                    end if
+                    if the Right of cell_type is 1 and seen contains make Point with X x+1, Y y
+                        add 1 to connection_count
+                    end if
+                    if the Top of cell_type is 1 and seen contains make Point with X x, Y y-1
+                        add 1 to connection_count
+                    end if
+                    if the Bottom of cell_type is 1 and seen contains make Point with X x, Y y+1
+                        add 1 to connection_count
+                    end if
+                    if connection_count is not 1
+                        next repeat
+                    end if
+                    append cell_type to proposed_cell_types
+                    
+                end if
+            end repeat
+
+            if length of proposed_cell_types is 1
+                change item x of item y of grid to item 1 of proposed_cell_types
+                populate_grid grid
+                if it is false
+                    return none
+                end if
+                next repeat
+            else
+                repeat with cell_type in proposed_cell_types
+                    copy_grid grid
+                    constant grid_copy is it
+                    change item x of item y of grid_copy to cell_type
+                    populate_grid grid_copy
+                    if it is true
+                        walk_and_fill_in grid_copy from current with seen
+                        if it is not none
+                            return it
+                        end if
+                    end if
+                end repeat
+                return none
+            end if
+        else
+            # follow the item to the next cell
+            constant neighbors is an empty list of Point
+            if the Right of cell is 1
+                append make Point with X X of current + 1, Y Y of current to neighbors
+            end if
+            if the Left of cell is 1
+                append make Point with X X of current - 1, Y Y of current to neighbors
+            end if
+            if the Top of cell is 1
+                append make Point with X X of current, Y Y of current - 1 to neighbors
+            end if
+            if the Bottom of cell is 1
+                append make Point with X X of current, Y Y of current + 1 to neighbors
+            end if
+            # say neighbors
+            filter neighbors where seen does not contain it
+            if the length of it is at least 1
+                change current to item 1 of it
+                add current to seen
+            else # no unseen neighbors. we're done if there are no more unfilled cells
+                if length of seen is expected_live_cells                    
+                    return grid
+                else
+                    return none
+                end if
+            end if
+        end if
+    end repeat
+    fail "should not get here"
+end function
+
+constant my_ul_temp is an empty unique list of Point
+# print_grid original_grid
+walk_and_fill_in original_grid from make Point with X 1, Y 1 with my_ul_temp
+constant final_grid is it
+
+expect final_grid to not be none
 
 variable total_cost is 0
 
 constant letter_to_cost is dictionary "|" to 2, "-" to 3, "F" to 5, "7" to 7, "L" to 11, "J" to 13 
 
+# print_grid final_grid
 repeat with y from 1 to height
-    variable temp is ""
     repeat with x from 1 to width
         variable letter is "*"
-        variable cell is item x of item y of original_grid
+        variable cell is item x of item y of final_grid
         if reverse_cell_types contains cell
             change letter to the value of cell in reverse_cell_types
         end if
 
-        if letter is "*"
-            if the Left of cell is 1
-                change letter to "<"
-            else if the Right of cell is 1
-                change letter to ">"
-            else if the Bottom of cell is 1
-                change letter to "v"
-            else if the Top of cell is 1
-                change letter to "^"
-            end if
-        end if
-
-        change temp to temp & letter
         if letter_to_cost contains letter
             constant temp_cost is the value of letter in letter_to_cost
             add temp_cost * (1 + y - 1 + (x - 1) * 1000) to total_cost
         end if
     end repeat
-    say temp
 end repeat
 
 
