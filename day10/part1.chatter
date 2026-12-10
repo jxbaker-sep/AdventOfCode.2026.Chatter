@@ -1,0 +1,86 @@
+
+use gridify, Grid, try_get_grid from "../util/grid"
+use product from "std:math"
+use get_input from "../util/io"
+use Point, get_neighbors from "../util/point"
+use make_queue_with, enqueue, dequeue from "std:queue"
+use sum from "std:math"
+
+
+function parse_grids returns list of Grid is
+    get_input
+
+    constant result is an empty list of Grid
+    variable current is an empty list of string
+    repeat with line in it
+        if line is ""
+            gridify current
+            append it to result
+            change current to an empty list of string
+        else 
+            append line to current
+        end if
+    end repeat
+
+    gridify current
+    append it to result
+    return result
+end function
+
+constant Robot is "@"
+constant Wall is "#"
+constant Shelter is "S"
+
+function floodfill takes Grid grid start Point start_point returns number is
+    constant point_to_distance is dictionary start_point to 0
+    constant seen is unique list of start_point
+    make_queue_with start_point
+    constant queue is it
+    repeat while queue is not empty
+        dequeue queue
+        constant current is it
+        constant distance is the value of current in point_to_distance
+        get_neighbors current
+        repeat with neighbor in it
+            try_get_grid grid with neighbor
+            # say neighbor, it, seen
+            if it is none or it is Wall or seen contains neighbor
+                next repeat
+            else if it is Shelter
+                return distance + 1
+            end if
+            change the value of neighbor in point_to_distance to distance + 1
+            add neighbor to seen
+            enqueue queue with neighbor
+        end repeat
+    end repeat
+    say seen
+    fail "Can't happen"
+end function
+
+function move_robots_to_shelters takes Grid grid returns number is
+    constant starting_robots is an empty list of Point
+    repeat with y from 1 to the length of grid
+        repeat with x from 1 to the length of item 1 of grid
+            if item x of item y of grid is Robot
+                change item x of item y of grid to "."
+                append make Point with X x, Y y to starting_robots 
+            end if
+        end repeat
+    end repeat
+
+    map starting_robots using the result of floodfill grid start it
+    sum it
+    return it
+end function
+
+function do_part1 is
+    parse_grids
+    constant grids is it
+    map grids using the result of move_robots_to_shelters it
+    product it
+    say "ANSWER:", it
+end function
+
+do_part1
+

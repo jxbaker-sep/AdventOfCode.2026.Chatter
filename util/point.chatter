@@ -24,3 +24,8 @@ end function
 export function subtract_point takes Point lhs from Point rhs returns Point is
   return make Point with X X of rhs - X of lhs, Y Y of rhs - Y of lhs
 end function 
+
+export function get_neighbors takes Point point returns list of Point is
+  map list of north, east, south, west using the result of add_point it with point
+  return it
+end function

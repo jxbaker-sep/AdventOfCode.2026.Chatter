@@ -1,3 +1,5 @@
+use Point from "./point"
+
 export type Grid is list of list of string
 
 export function gridify takes list of string strings returns list of list of string is
@@ -11,6 +13,18 @@ export function gridify takes list of string strings returns list of list of str
     end repeat
     return result
 end function
+
+export function try_get_grid over T takes list of list of T input with Point p returns optional T is
+    constant x is the X of p
+    constant y is the Y of p
+    if x is less than 1 or x is greater than the length of item 1 of input
+        return none
+    else if y is less than 1 or y is greater than the length of input
+        return none
+    end if
+    return item x of item y of input
+end function
+
 
 export function copy_grid over T takes list of list of T input returns list of list of T is
     constant result is an empty list of list of T
