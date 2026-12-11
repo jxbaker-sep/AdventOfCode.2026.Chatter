@@ -1,5 +1,70 @@
 
 use get_input from "../util/io"
+use union_in_place from "std:set"
+use extract_integers_from from "std:parser"
 get_input
+constant program is it
 
-say "ANSWER:", "TODO"
+struct CacheKey
+    number Line
+    number N
+end struct
+
+constant cache is an empty dictionary from CacheKey to unique list of number
+
+constant zeroes is an empty unique list of number
+
+function reverse_compute takes number y from number line returns unique list of number is
+    if line is less than or equal to 0
+        add y to zeroes
+        return unique list of y
+    end if
+    constant key is make CacheKey with Line line, N y
+    if cache contains key
+        return the value of key in cache
+    end if
+    extract_integers_from item line of program
+    constant ints is it
+    constant result is an empty unique list of number
+
+    variable acc is 0
+    if item line of program contains "acc +"
+        change acc to y - item 1 of ints
+    else
+        change acc to item 1 of ints - y
+    end if
+
+    if item line of program contains "<"
+        if y is at least item end of ints
+            add y to result
+        end if
+        if acc is less than item end of ints
+            add acc to result
+        end if
+    else if item line of program contains ">"
+        if y is at most item end of ints
+            add y to result
+        end if
+        if y is greater than item end of ints
+            add acc to result
+        end if
+    else
+        add acc to result
+    end if
+
+    constant temp is an empty unique list of number
+    repeat with next_y in result
+        reverse_compute next_y from line - 1
+        union_in_place temp with it
+    end repeat
+
+    union_in_place result with temp
+
+    change the value of key in cache to result
+    return result
+end function
+
+reverse_compute 2026 from length of program
+say zeroes
+say "ANSWER:", length of zeroes
+
