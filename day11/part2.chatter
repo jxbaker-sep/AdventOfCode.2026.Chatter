@@ -8,21 +8,22 @@ constant program is it
 
 struct Range
     number Left
-    number Right 
+    number Right
+    number Count
 end struct
 
-make_linked_list_with make Range with Left smallest_number, Right largest_number
+make_linked_list_with make Range with Left smallest_number, Right largest_number, Count 1
 constant ranges is it
 
-function print_ranges is
-    variable temph2 is head of ranges
-    repeat while temph2 is not none
-        say the value of temph2
-        change temph2 to the next of temph2
-    end repeat
-    say the length of ranges
-    say ""
-end function
+# function print_ranges is
+#     variable temph2 is head of ranges
+#     repeat while temph2 is not none
+#         say the value of temph2
+#         change temph2 to the next of temph2
+#     end repeat
+#     say the length of ranges
+#     say ""
+# end function
 
 function split_range_less_than takes Range range with number splitter returns list of optional Range is
     constant result is an empty list of optional Range
@@ -36,8 +37,8 @@ function split_range_less_than takes Range range with number splitter returns li
         append range to result
         return result
     end if
-    constant left is make Range with Left Left of range, Right splitter -1
-    constant right is make Range with Left splitter, Right the Right of range
+    constant left is make Range with Left Left of range, Right splitter -1, Count the Count of range
+    constant right is make Range with Left splitter, Right the Right of range, Count the Count of range
     append left to result
     append right to result
     return result
@@ -55,8 +56,8 @@ function split_range_greater_than takes Range range with number splitter returns
         append range to result
         return result
     end if
-    constant left is make Range with Left Left of range, Right splitter
-    constant right is make Range with Left splitter + 1, Right Right of range
+    constant left is make Range with Left Left of range, Right splitter, Count the Count of range
+    constant right is make Range with Left splitter + 1, Right Right of range, Count the Count of range
     append left to result
     append right to result
     return result
@@ -81,7 +82,7 @@ function add_to_range takes Range range with number increment returns Range is
     constant left is it
     pinned_add Right of range with increment
     constant right is it
-    return make Range with Left left, Right right
+    return make Range with Left left, Right right, Count the Count of range
 end function
 
 function subtract_range_from takes Range range with number increment returns Range is
@@ -89,15 +90,33 @@ function subtract_range_from takes Range range with number increment returns Ran
     constant left is it
     pinned_add increment with -1 * Right of range
     constant right is it
-    return make Range with Left right, Right left
+    return make Range with Left right, Right left, Count the Count of range
 end function
 
 repeat with line in program
-    say line
+    # say line
     extract_integers_from line
     constant ints is it
 
+    # Compact ranges
     variable current is head of ranges
+    repeat while current is not none
+        variable secondary is next of current
+        repeat while secondary is not none
+            if (the Left of the value of current) is (the Left of the value of secondary) and (the Right of the value of current) is (the Right of the value of secondary)
+                change the value of current to make Range with Left the Left of the value of current, Right the Right of the value of current, Count (the Count of the value of  current + the Count of the value of secondary)
+                constant temp is secondary
+                change secondary to the next of secondary
+                remove_node temp from ranges
+            else
+                change secondary to the next of secondary
+            end if
+        end repeat
+        change current to the next of current
+    end repeat
+
+
+    change current to head of ranges
     repeat while current is not none
         constant range is value of current
         if line contains "<"
@@ -163,7 +182,7 @@ repeat with line in program
             change current to the next of current
         end if
     end repeat
-    print_ranges
+    # say length of ranges
 end repeat
 
 variable total is 0
@@ -171,9 +190,11 @@ variable temph is the head of ranges
 repeat while temph is not none
     if the Left of the value of temph is less than or equal to 2026 
         and the Right of the value of temph is greater than or equal to 2026
-        add 1 to total
+        add the Count of the value of temph to total
     end if
     change temph to the next of temph
 end repeat
+
+# print_ranges
 
 say "ANSWER:", total
