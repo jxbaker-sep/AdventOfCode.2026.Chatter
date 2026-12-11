@@ -45,7 +45,7 @@ function reverse_compute takes number y from number line returns unique list of 
         if y is at most item end of ints
             add y to result
         end if
-        if y is greater than item end of ints
+        if acc is greater than item end of ints
             add acc to result
         end if
     else
