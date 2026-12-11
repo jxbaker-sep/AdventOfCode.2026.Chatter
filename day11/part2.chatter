@@ -10,18 +10,12 @@ struct CacheKey
     number N
 end struct
 
-constant cache is an empty dictionary from CacheKey to unique list of number
+constant zeroes is list of 0
 
-constant zeroes is an empty unique list of number
-
-function reverse_compute takes number y from number line returns unique list of number is
+function reverse_compute takes number y from number line is
     if line is less than or equal to 0
-        add y to zeroes
-        return unique list of y
-    end if
-    constant key is make CacheKey with Line line, N y
-    if cache contains key
-        return the value of key in cache
+        add 1 to item 1 of zeroes
+        return
     end if
     extract_integers_from item line of program
     constant ints is it
@@ -55,16 +49,10 @@ function reverse_compute takes number y from number line returns unique list of 
     constant temp is an empty unique list of number
     repeat with next_y in result
         reverse_compute next_y from line - 1
-        union_in_place temp with it
     end repeat
-
-    union_in_place result with temp
-
-    change the value of key in cache to result
-    return result
 end function
 
 reverse_compute 2026 from length of program
 say zeroes
-say "ANSWER:", length of zeroes
+say "ANSWER:", item 1 of zeroes
 
