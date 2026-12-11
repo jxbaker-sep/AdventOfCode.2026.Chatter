@@ -1,58 +1,179 @@
 
 use get_input from "../util/io"
-use union_in_place from "std:set"
 use extract_integers_from from "std:parser"
+use largest_number, smallest_number from "std:math"
+use make_linked_list_with, insert_after, remove_node from "std:linked_list"
 get_input
 constant program is it
 
-struct CacheKey
-    number Line
-    number N
+struct Range
+    number Left
+    number Right 
 end struct
 
-constant zeroes is list of 0
+make_linked_list_with make Range with Left smallest_number, Right largest_number
+constant ranges is it
 
-function reverse_compute takes number y from number line is
-    if line is less than or equal to 0
-        add 1 to item 1 of zeroes
-        return
-    end if
-    extract_integers_from item line of program
-    constant ints is it
-    constant result is an empty unique list of number
-
-    variable acc is 0
-    if item line of program contains "acc +"
-        change acc to y - item 1 of ints
-    else
-        change acc to item 1 of ints - y
-    end if
-
-    if item line of program contains "<"
-        if y is at least item end of ints
-            add y to result
-        end if
-        if acc is less than item end of ints
-            add acc to result
-        end if
-    else if item line of program contains ">"
-        if y is at most item end of ints
-            add y to result
-        end if
-        if acc is greater than item end of ints
-            add acc to result
-        end if
-    else
-        add acc to result
-    end if
-
-    constant temp is an empty unique list of number
-    repeat with next_y in result
-        reverse_compute next_y from line - 1
+function print_ranges is
+    variable temph2 is head of ranges
+    repeat while temph2 is not none
+        say the value of temph2
+        change temph2 to the next of temph2
     end repeat
+    say the length of ranges
+    say ""
 end function
 
-reverse_compute 2026 from length of program
-say zeroes
-say "ANSWER:", item 1 of zeroes
+function split_range_less_than takes Range range with number splitter returns list of optional Range is
+    constant result is an empty list of optional Range
+    if Right of range is less than splitter 
+        append range to result
+        append none to result
+        return result
+    end if
+    if Left of range is greater than or equal to splitter
+        append none to result
+        append range to result
+        return result
+    end if
+    constant left is make Range with Left Left of range, Right splitter -1
+    constant right is make Range with Left splitter, Right the Right of range
+    append left to result
+    append right to result
+    return result
+end function 
 
+function split_range_greater_than takes Range range with number splitter returns list of optional Range is
+    constant result is an empty list of optional Range
+    if Right of range is at most splitter
+        append range to result
+        append none to result
+        return result
+    end if
+    if Left of range is greater than splitter
+        append none to result
+        append range to result
+        return result
+    end if
+    constant left is make Range with Left Left of range, Right splitter
+    constant right is make Range with Left splitter + 1, Right Right of range
+    append left to result
+    append right to result
+    return result
+end function 
+
+function pinned_add takes number x with number y returns number is
+    if y is less than 0
+        if smallest_number - y is greater than x 
+            return x
+        end if
+        return x + y
+    end if
+
+    if largest_number - y is less than x
+        return x
+    end if
+    return x + y
+end function
+
+function add_to_range takes Range range with number increment returns Range is
+    pinned_add Left of range with increment
+    constant left is it
+    pinned_add Right of range with increment
+    constant right is it
+    return make Range with Left left, Right right
+end function
+
+function subtract_range_from takes Range range with number increment returns Range is
+    pinned_add increment with -1 * Left of range
+    constant left is it
+    pinned_add increment with -1 * Right of range
+    constant right is it
+    return make Range with Left right, Right left
+end function
+
+repeat with line in program
+    say line
+    extract_integers_from line
+    constant ints is it
+
+    variable current is head of ranges
+    repeat while current is not none
+        constant range is value of current
+        if line contains "<"
+            split_range_less_than range with item end of ints
+            constant temp_ranges is it
+            if the length of temp_ranges is 2
+                constant temp_range is item 1 of temp_ranges
+                if temp_range is not none
+                    if line contains "acc +"
+                        add_to_range temp_range with item 1 of ints
+                        change item 1 of temp_ranges to it
+                    else
+                        subtract_range_from temp_range with item 1 of ints
+                        change item 1 of temp_ranges to it
+                    end if
+                end if
+            end if
+            constant tail is current
+            repeat with n in temp_ranges
+                if current is not none and n is not none
+                    insert_after ranges after current with n
+                    change current to next of current
+                end if
+            end repeat
+            if current is not none
+                remove_node tail from ranges
+            end if
+        else if line contains ">"
+            split_range_greater_than range with item end of ints
+            constant temp_ranges is it
+            if the length of temp_ranges is 2
+                constant temp_range is item 2 of temp_ranges
+                if temp_range is not none
+                    if line contains "acc +"
+                        add_to_range temp_range with item 1 of ints
+                        change item 2 of temp_ranges to it
+                    else
+                        subtract_range_from temp_range with item 1 of ints
+                        change item 2 of temp_ranges to it
+                    end if
+                end if
+            end if
+            constant tail is current
+            repeat with n in temp_ranges
+                if current is not none and n is not none
+                    insert_after ranges after current with n
+                    change current to next of current
+                end if
+            end repeat
+            if current is not none
+                remove_node tail from ranges
+            end if
+        else
+            if line contains "acc +"
+                add_to_range range with item 1 of ints
+                change the value of current to it
+            else
+                subtract_range_from range with item 1 of ints
+                change the value of current to it
+            end if
+        end if
+        if current is not none
+            change current to the next of current
+        end if
+    end repeat
+    print_ranges
+end repeat
+
+variable total is 0
+variable temph is the head of ranges
+repeat while temph is not none
+    if the Left of the value of temph is less than or equal to 2026 
+        and the Right of the value of temph is greater than or equal to 2026
+        add 1 to total
+    end if
+    change temph to the next of temph
+end repeat
+
+say "ANSWER:", total
