@@ -1,0 +1,27 @@
+
+use get_input from "../util/io"
+use extract_integers_from from "std:parser"
+get_input
+
+variable acc is 2026
+repeat with line in it
+    extract_integers_from line
+    constant ints is it
+    if line contains "<"
+        if acc is greater than or equal to item end of ints
+            next repeat
+        end if
+    else if line contains ">"
+        if acc is less than or equal to item end of ints
+            next repeat
+        end if
+    end if
+
+    if line contains "acc +"
+        change acc to acc + item 1 of ints
+    else
+        change acc to item 1 of ints - acc
+    end if
+end repeat
+
+say "ANSWER:", acc
